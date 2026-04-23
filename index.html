@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Update Prompt Generator</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-color: #16a34a;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header {
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            resize: vertical;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+            margin-bottom: 15px;
+        }
+
+        #mainInstruction {
+            height: 100px;
+            font-family: inherit;
+        }
+
+        #oldCodeInput {
+            height: 180px;
+            background-color: #fcfcfc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkbox-group:hover {
+            background: #e2e8f0;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-generate {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .result-area {
+            margin-top: 10px;
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+            min-height: 150px;
+        }
+
+        #promptOutput {
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 50px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .btn-copy {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copy:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            .action-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <!-- PWA Settings by it.adi.p -->
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🚀 Update Prompt Generator</h1>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Buat instruksi update kode yang aman dan presisi.</p>
+    </header>
+
+    <div class="input-section">
+        <label class="section-title">Instruksi Perubahan:</label>
+        <textarea id="mainInstruction" placeholder="Contoh: Tambahkan fitur sistem login dengan Google Apps Script..."></textarea>
+        
+        <label class="section-title">Tempel Kode Lama Anda (Referensi):</label>
+        <textarea id="oldCodeInput" placeholder="Tempel/Paste kode HTML/JS lama Anda di sini..."></textarea>
+    </div>
+
+    <div class="options-section">
+        <label class="section-title">Opsi Keamanan & Konsistensi:</label>
+        <div class="options-grid">
+            <div class="checkbox-group">
+                <input type="checkbox" id="lockNav" checked>
+                <label for="lockNav">Lock Navigation/Menu</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="noTruncation" checked>
+                <label for="noTruncation">No Code Truncation</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="keepLogic" checked>
+                <label for="keepLogic">Keep Existing Logic</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="designConsistency" checked>
+                <label for="designConsistency">Design Consistency</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn btn-generate" onclick="generatePrompt()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 7-7 7 7"/><path d="M12 7v14"/></svg>
+            Generate Prompt
+        </button>
+    </div>
+
+    <div class="result-area">
+        <span class="section-title" style="color: #94a3b8;">Generated Prompt:</span>
+        <div id="promptOutput">Silahkan isi instruksi dan klik Generate...</div>
+        <button class="btn-copy" onclick="copyToClipboard()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+            </svg>
+            Copy Prompt
+        </button>
+    </div>
+</div>
+
+<script>
+    const mainInput = document.getElementById('mainInstruction');
+    const oldCodeInput = document.getElementById('oldCodeInput');
+    const outputDisplay = document.getElementById('promptOutput');
+
+    function generatePrompt() {
+        const instruction = mainInput.value.trim();
+        const oldCode = oldCodeInput.value.trim();
+        
+        if (!instruction) {
+            alert("Silakan masukkan instruksi perubahan terlebih dahulu.");
+            return;
+        }
+
+        let securityPrompts = [];
+        
+        if (document.getElementById('lockNav').checked) {
+            securityPrompts.push("PENTING: Jangan mengubah atau menghapus bagian navigasi, menu, header, dan footer yang sudah ada.");
+        }
+        if (document.getElementById('keepLogic').checked) {
+            securityPrompts.push("Tetap pertahankan semua logika JavaScript dan fungsi yang sudah berjalan sebelumnya, jangan menghapus fitur lama.");
+        }
+        if (document.getElementById('designConsistency').checked) {
+            securityPrompts.push("Pastikan CSS baru selaras dengan desain yang sudah ada dan tidak merusak layout utama.");
+        }
+
+        let fullPrompt = `Tolong update kode saya dengan instruksi berikut: ${instruction}.\n\n`;
+        
+        if (securityPrompts.length > 0) {
+            fullPrompt += securityPrompts.join(" ") + "\n\n";
+        }
+
+        if (document.getElementById('noTruncation').checked) {
+            fullPrompt += "WAJIB: Berikan seluruh kode secara lengkap (FULL CODE), jangan memberikan potongan kode (no truncation) agar saya bisa langsung copy-paste.\n\n";
+        }
+
+        fullPrompt += "Berikut adalah kode lama saya sebagai referensi:\n";
+        fullPrompt += oldCode ? oldCode : "[TEMPEL KODE LAMA ANDA DI SINI]";
+
+        outputDisplay.innerText = fullPrompt;
+        
+        // Memberi efek visual bahwa prompt telah di-generate
+        outputDisplay.style.color = "#ffffff";
+    }
+
+    function copyToClipboard() {
+        const text = outputDisplay.innerText;
+        if (text.includes("Silahkan isi")) return;
+
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "✅ Copied!";
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+
+    // Shortcut Ctrl+Enter untuk generate
+    document.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            generatePrompt();
+        }
+    });
+</script>
+
+
+    <!-- Floating Install Prompt UI -->
+    <div id="pwa-install-banner" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:99999; background:#3b82f6; color:white; padding:14px 28px; border-radius:50px; box-shadow:0 12px 30px rgba(0,0,0,0.4); font-family:'Plus Jakarta Sans', sans-serif; cursor:pointer; align-items:center; gap:12px; font-weight:bold; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s ease;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>INSTAL APLIKASI</span>
+    </div>
+
+    <script>
+      let deferredPrompt;
+      const installBanner = document.getElementById('pwa-install-banner');
+
+      // Register Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('PWA Registered Successfully'))
+            .catch(err => console.log('PWA Registration Failed', err));
+        });
+      }
+
+      // Capture the install prompt event
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Show the banner
+        installBanner.style.display = 'flex';
+      });
+
+      // Handle the install button click
+      installBanner.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          console.log(`User response to install: ${outcome}`);
+          deferredPrompt = null;
+          installBanner.style.display = 'none';
+        }
+      });
+
+      // Hide if already installed
+      window.addEventListener('appinstalled', () => {
+        installBanner.style.display = 'none';
+        deferredPrompt = null;
+        console.log('PWA was installed');
+      });
+    </script>
+</body>
+</html>
